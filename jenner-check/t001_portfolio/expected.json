@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-27T06:28:09.548360Z",
+  "_captured_run_id": "r_d039a014876b411a8ad1957a19126b62",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.RAWSALES has 24 observations and 8 variables.",
+    "NOTE: The data set WORK.SALES_FINAL has 24 observations and 12 variables.",
+    "NOTE: PROCEDURE FREQ used (Total process time):",
+    "NOTE: PROCEDURE REG used (Total process time):"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
