@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_portfolio",
+  "source_file": "Portfolio.sas",
+  "source_blob_sha": "b5893b0f1a4b13a5a210504b85ce044fac1943b9",
+  "source_commit": "5c693b86e813993f88c6709738ad7a6cde2a727d",
+  "notes": "Portfolio.sas with the two PROC IMPORT steps replaced by small inline DATA steps (24 customers, 6 zip codes); all other steps unchanged."
+}

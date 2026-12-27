@@ -1,0 +1,232 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          DATA RAWSALES;
+5          	INFILE DATALINES;
+6          	INPUT Customer_id :$8. ZIP_CODE PROMOS FRE CLUSTYPE MON PBLOUSES PJACKETS;
+7          	DATALINES;
+32         ;
+33         RUN;
+
+NOTE: The data set WORK.RAWSALES has 24 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+34
+35         DATA ZIPCODE_F;
+36         	INPUT ZIP_CODE Region :$10.;
+37         	DATALINES;
+44         ;
+45         RUN;
+
+NOTE: The data set WORK.ZIPCODE_F has 6 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+46
+47         PROC MEANS Data=RAWSALES;
+48         RUN;
+NOTE: There were 24 observations read from the data set WORK.RAWSALES.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+49
+50         Data NEWSALES;
+51         set RAWSALES;
+52         if PROMOS>11 then promo_responder="FREQ";
+53         else promo_responder="NOT";
+54         run;
+
+NOTE: There were 24 observations read from the data set WORK.RAWSALES.
+NOTE: The data set WORK.NEWSALES has 24 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+55
+56         Data NEWSALES;
+57         set newsales;
+58         if FRE>10 then freq_class="FREQ";
+59         else freq_class="NOT";
+60         run;
+
+NOTE: There were 24 observations read from the data set WORK.NEWSALES.
+NOTE: The data set WORK.NEWSALES has 24 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+61
+62         Data NEWSALES;
+63         length cluster_det $ 25;
+64         set newsales;
+65         if CLUSTYPE=10 THEN cluster_det="Home Sweet Home";
+66         else if CLUSTYPE=1 THEN cluster_det='Upper Crust';
+67         else if CLUSTYPE=4 THEN cluster_det='Mid-Life Success';
+68         else if CLUSTYPE=16 THEN cluster_det='Country Home Family';
+69         else if CLUSTYPE=8 THEN cluster_det='Movers and Shakers';
+70         else if CLUSTYPE=15 THEN cluster_det='Great Beginnings';
+71         else if CLUSTYPE=18 THEN cluster_det='White Picket Fence';
+72         else if CLUSTYPE=23 THEN cluster_det='Settled In';
+73         else if CLUSTYPE=11 THEN cluster_det='Family Ties';
+74         else if CLUSTYPE=5 THEN cluster_det='Prosperous Metro Mix';
+75         else cluster_det="Other Type";
+76         run;
+
+NOTE: There were 24 observations read from the data set WORK.NEWSALES.
+NOTE: The data set WORK.NEWSALES has 24 observations and 11 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+77
+78         PROC SORT Data=NEWSALES;
+79         BY ZIP_CODE;
+80         RUN;
+NOTE: There were 24 observations read from the data set WORK.NEWSALES.
+NOTE: The data set WORK.NEWSALES has 24 observations and 11 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+81
+82         DATA NEWSALES2;
+83         MERGE NEWSALES ZIPCODE_F;
+84         by ZIP_CODE;
+85         PROC SORT Data=newsales2;
+
+NOTE: There were 24 observations read from the data set WORK.NEWSALES.
+NOTE: There were 6 observations read from the data set WORK.ZIPCODE_F.
+NOTE: The data set WORK.NEWSALES2 has 24 observations and 12 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+86         BY Customer_id;
+87         RUN;
+NOTE: There were 24 observations read from the data set WORK.NEWSALES2.
+NOTE: The data set WORK.NEWSALES2 has 24 observations and 12 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+88
+89         DATA SALES_FINAL;
+90         SET NEWSALES2;
+91         IF Customer_id="" then delete;
+92         RUN;
+
+NOTE: There were 24 observations read from the data set WORK.NEWSALES2.
+NOTE: The data set WORK.SALES_FINAL has 24 observations and 12 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+93
+94         PROC FREQ Data=SALES_FINAL;
+95         TABLES promo_responder*cluster_det/ chisq;
+96         RUN;
+NOTE: There were 24 observations read from the data set WORK.SALES_FINAL.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+97
+98         PROC FREQ Data=SALES_FINAL;
+99         TABLES promo_responder*Region/ chisq;
+100        RUN;
+NOTE: There were 24 observations read from the data set WORK.SALES_FINAL.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+101
+102        PROC REG Data=sales_final;
+103        MODEL PROMOS = FRE;
+104        RUN;
+105
+106        PROC SGPLOT Data=sales_final;
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+107        title 'Linear Regression Plot Fit';
+108        reg y= PROMOS x= FRE / cli clm;
+109        RUN;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.07 seconds
+      
+
+110
+111        DATA SALES_FINAL;
+112        SET SALES_FINAL;
+113        amt_blouse= MON*PBLOUSES;
+114        amt_jacket= MON*PJACKETS;
+115        RUN;
+
+NOTE: There were 24 observations read from the data set WORK.SALES_FINAL.
+NOTE: The data set WORK.SALES_FINAL has 24 observations and 14 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+116
+117        PROC REG Data=sales_final;
+118        MODEL FRE = amt_jacket;
+119        RUN;
+120
+121        PROC SGPLOT Data=sales_final;
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+122        title 'Linear Regression Plot Fit';
+123        reg y= FRE x= amt_jacket / cli clm;
+124        RUN;
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.05 seconds
+      
+
+125
+126        PROC REG Data=sales_final;
+127        MODEL FRE = amt_blouse;
+128        RUN;
+129
+130        PROC SGPLOT Data=sales_final;
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+131        title 'Linear Regression Plot Fit';
+132        reg y= FRE x= amt_blouse / cli clm;
+133        RUN;
+NOTE: Listing image output written to ./ods_output/sgplot2.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.06 seconds
+      
+
